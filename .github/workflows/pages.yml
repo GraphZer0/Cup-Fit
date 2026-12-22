@@ -39,6 +39,7 @@ jobs:
             playwright-report/
             test-results/
             package-lock.json
+            dist/
       - name: Save initial lockfile
         if: github.event_name == 'push' && github.ref == 'refs/heads/engine-v2'
         run: |
