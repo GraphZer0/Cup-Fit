@@ -1,15 +1,15 @@
-name: Engine v2 build
+name: Manual core verification
 on:
-  push:
-    branches: [engine-v2]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm install
-      - run: npm run build
+          node-version: 24
+      - run: node --test tests/*.test.ts
+

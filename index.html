@@ -1,1 +1,48 @@
-<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cup-Fit</title><style>body{margin:0;background:#201b2b;color:white;font-family:system-ui}#game{width:100%;height:100dvh;display:flex;align-items:center;justify-content:center}canvas{touch-action:none}</style></head><body><div id="game"></div><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcf5e9">
+  <meta name="description" content="Cup-Fit — уютная 3D-головоломка. Укладывай, режь и соединяй фигурки с характером.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23b653ef'/%3E%3Ccircle cx='22' cy='26' r='8' fill='white'/%3E%3Ccircle cx='43' cy='26' r='8' fill='white'/%3E%3Ccircle cx='23' cy='27' r='4' fill='%2330213e'/%3E%3Ccircle cx='42' cy='27' r='4' fill='%2330213e'/%3E%3Cpath d='M23 44Q32 53 42 44' fill='none' stroke='%2330213e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Cup-Fit · Фигурки с характером</title>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <button class="brand" id="levels" aria-label="Выбрать уровень"><span class="brand-icon">◒</span><span>Cup<span class="brand-fit">Fit</span><small>ФИГУРКИ С ХАРАКТЕРОМ</small></span></button>
+      <div class="top-actions"><button id="sound" class="icon-button" aria-label="Выключить звук">♪</button><button id="help" class="icon-button" aria-label="Как играть">?</button><button id="shop" class="coin-button" aria-label="Открыть демомагазин"><span class="coin">●</span><span id="coins">60</span><span class="plus">+</span></button></div>
+    </header>
+    <section class="levelbar" aria-label="Прогресс уровня">
+      <div><button id="level-menu" class="eyebrow">УРОВЕНЬ 01 / 10 ▾</button><h1 id="level-title">Добро пожаловать</h1></div>
+      <div class="fill-status"><span id="fill-label">0 / 16</span><div class="progress-track"><div id="fill-bar"></div></div></div>
+    </section>
+    <section class="play-area" aria-label="Игровое поле">
+      <div id="game"></div>
+      <div class="table-label board-label">ТВОЯ ЧАШКА</div><div class="table-label tray-label">ПОЗНАКОМЬСЯ С ФИГУРКАМИ</div>
+      <div class="instruction" id="instruction">Перетащи фигурки в чашку</div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+    <section class="control-area" aria-label="Инструменты">
+      <div class="selection-row"><div id="piece-list" class="piece-list" aria-label="Выбрать фигурку"></div><span id="selection-label">Выбери фигурку</span><button id="return" class="text-button" disabled>На стол ↓</button></div>
+      <div class="tool-options" id="cut-options" hidden><label>Разрез <select id="cut-axis" aria-label="Направление разреза"><option value="x">Вертикальный</option><option value="y">Горизонтальный</option></select></label><label>Линия <select id="cut-line" aria-label="Линия разреза"></select></label><button id="cut-apply">Разрезать ✂</button></div>
+      <div class="tool-options palette" id="paint-options" hidden aria-label="Палитра"></div>
+      <div class="toolbar">
+        <button id="rotate" class="tool" disabled><span>↻</span><small>Повернуть</small></button>
+        <button id="scissors" class="tool" disabled><span>✂</span><small>Ножницы <b id="cut-count">0</b></small></button>
+        <button id="glue" class="tool" disabled><span>♧</span><small>Клей</small></button>
+        <button id="paint" class="tool" disabled><span>◐</span><small>Краска</small></button>
+        <button id="freeze" class="tool" disabled><span>❄</span><small>Заморозка</small></button>
+        <span class="tool-divider"></span>
+        <button id="undo" class="tool" disabled><span>↶</span><small>Отмена</small></button>
+        <button id="reset" class="tool"><span>⟲</span><small>Заново</small></button>
+        <button id="hint" class="tool hint"><span>✦</span><small>Подсказка · 15</small></button>
+      </div>
+      <p class="bottom-note" id="bottom-note">Маленькая чашка. Большая компания.</p>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"><button id="modal-close" class="modal-close" aria-label="Закрыть">×</button><div id="modal-content"></div></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
