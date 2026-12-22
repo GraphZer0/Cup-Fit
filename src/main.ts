@@ -28,6 +28,8 @@ const views = new Map<string, THREE.Group>(), characters = new Map<string, Retur
 const homes = new Map<string, { position: THREE.Vector3; scale: number }>();
 let current = progress.data.current, spec: Level = level(current), game = new GameEngine(4, spec.pieces, spec.cuts, spec.rules);
 let selected: string | null = null, mode: 'move' | 'cut' | 'paint' | 'glue' = 'move', hints = 0, wonHandled = false, busy = false, generation = 0;
+let needsRender = true;
+world.onResize(() => { needsRender = true; });
 let keyboardCell: Cell = [0, 0], gaze: THREE.Vector2 | null = null, ghost: THREE.Group | null = null, guide: THREE.Line | null = null;
 let toastTimer: ReturnType<typeof setTimeout>, cutTimer: ReturnType<typeof setTimeout> | null = null;
 let audio: AudioContext | null = null;
@@ -50,13 +52,14 @@ function sound(success = false) {
   } catch { /* Audio is optional. */ }
 }
 function react(id: string, mood: Mood, duration = 1100) { characters.get(id)?.setMood(mood, duration); }
-function clearPreview() { if (ghost) { disposeGroup(ghost); ghost = null; } if (guide) { disposeGroup(guide); guide = null; } scissors.hide(); }
+function clearPreview() { needsRender = true; if (ghost) { disposeGroup(ghost); ghost = null; } if (guide) { disposeGroup(guide); guide = null; } scissors.hide(); }
 function pointer(e: PointerEvent, height: number) {
   const rect = canvas.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
   return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -height), new THREE.Vector3());
 }
 function preview(position: Cell, valid: boolean) {
+  needsRender = true;
   if (ghost) disposeGroup(ghost); ghost = new THREE.Group();
   const p = selected && game.piece(selected); if (!p) return;
   const material = new THREE.MeshBasicMaterial({ color: valid ? 0x7dc667 : 0xf37880, transparent: true, opacity: .58, depthWrite: false });
@@ -67,6 +70,7 @@ function preview(position: Cell, valid: boolean) {
   scene.add(ghost);
 }
 function showCut(axis: 'x' | 'y', line: number) {
+  needsRender = true;
   if (guide) { disposeGroup(guide); guide = null; }
   const p = selected && game.piece(selected), view = selected && views.get(selected); if (!p || !view || p.position) return;
   const [w, h] = dimensions(p.cells), s = view.scale.x, elevation = view.position.y + .5 * s;
@@ -86,6 +90,7 @@ function cutSettings() {
   if (count > 1) showCut(axis, Number(lines.value)); else clearPreview();
 }
 function updateUI() {
+  needsRender = true;
   const p = selected && game.piece(selected);
   $('level-title').textContent = spec.title;
   $('level-menu').textContent = current < 0 ? 'СВОБОДНАЯ ИГРА ▾' : 'УРОВЕНЬ ' + String(current + 1).padStart(2, '0') + ' / 10 ▾';
@@ -178,7 +183,7 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId); e.preventDefault();
 });
 canvas.addEventListener('pointermove', e => {
-  const hit = pointer(e, 1.285); if (hit) gaze = new THREE.Vector2(hit.x, hit.z);
+  const hit = pointer(e, 1.32); if (hit) { gaze = new THREE.Vector2(hit.x, hit.z); needsRender = true; }
   if (drag && drag.pid === e.pointerId) {
     if (!hit) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.start[0], e.clientY - drag.start[1]) < 5) return;
@@ -297,7 +302,8 @@ function checkWin() {
   $('win-menu').onclick = menu;
 }
 renderer.setAnimationLoop(() => {
-  if (document.hidden) return;
+  if (document.hidden || (reducedMotion && !needsRender)) return;
+  needsRender = false;
   const now = performance.now();
   for (const [id, character] of characters) {
     const view = views.get(id)!; character.update(now, gaze ? new THREE.Vector2(gaze.x - view.position.x, gaze.y - view.position.z) : null);
@@ -310,8 +316,8 @@ if (new URLSearchParams(location.search).get('qa') === '1') {
   const project = (point: THREE.Vector3) => { const rect = canvas.getBoundingClientRect(), ndc = point.project(camera); return { x: rect.left + (ndc.x + 1) / 2 * rect.width, y: rect.top + (1 - ndc.y) / 2 * rect.height }; };
   (window as unknown as { cupFitQA: unknown }).cupFitQA = {
     snapshot: () => structuredClone(game.state),
-    piecePoint: (id: string) => { const p = game.piece(id)!, view = views.get(id)!, [w, h] = dimensions(p.cells), [x, y] = p.cells[0]; return project(view.localToWorld(new THREE.Vector3(x + .5 - w / 2, .39, y + .5 - h / 2))); },
-    dropPoint: (id: string, pos: Cell) => { const p = game.piece(id)!, [x, y] = p.cells[0]; return project(new THREE.Vector3(BOARD_ORIGIN.x + pos[0] + x + .5, 1.285, BOARD_ORIGIN.y + pos[1] + y + .5)); },
+    piecePoint: (id: string) => { const p = game.piece(id)!, view = views.get(id)!, [w, h] = dimensions(p.cells), [x, y] = p.cells[0]; return project(view.localToWorld(new THREE.Vector3(x + .5 - w / 2, .43, y + .5 - h / 2))); },
+    dropPoint: (id: string, pos: Cell) => { const p = game.piece(id)!, [x, y] = p.cells[0]; return project(new THREE.Vector3(BOARD_ORIGIN.x + pos[0] + x + .5, 1.32, BOARD_ORIGIN.y + pos[1] + y + .5)); },
     cutPoint: (id: string, axis: 'x' | 'y', line: number, end: boolean) => { const p = game.piece(id)!, view = views.get(id)!, [w, h] = dimensions(p.cells); return project(view.localToWorld(new THREE.Vector3(axis === 'x' ? line - w / 2 : (end ? w / 2 + .25 : -w / 2 - .25), .38, axis === 'y' ? line - h / 2 : (end ? h / 2 + .25 : -h / 2 - .25)))); },
   };
 }

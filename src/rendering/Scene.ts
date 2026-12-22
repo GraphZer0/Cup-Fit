@@ -11,19 +11,19 @@ export function createScene(host: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .85;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-label', 'Игровой стол: чашка и объёмные фигурки');
   host.append(renderer.domElement);
   const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, .04); scene.environment = environment.texture; room.dispose(); pmrem.dispose();
-  scene.add(new THREE.HemisphereLight(0xfff6e5, 0x9b7a99, 2.2));
-  const sun = new THREE.DirectionalLight(0xfff4df, 3.2); sun.position.set(-4, 9, -4); sun.castShadow = true;
+  const environment = pmrem.fromScene(room, .04); scene.environment = environment.texture; scene.environmentIntensity = .55; room.dispose(); pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xfff6e5, 0x9b7a99, 1.2));
+  const sun = new THREE.DirectionalLight(0xfff4df, 2); sun.position.set(-4, 9, -4); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 8, bottom: -8 });
   sun.shadow.normalBias = .025; sun.shadow.bias = -.0002; sun.shadow.radius = 3; scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xffffff, 1.4); fill.position.set(5, 7, 5); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0xffffff, .65); fill.position.set(5, 7, 5); scene.add(fill);
   const wood = document.createElement('canvas'); wood.width = 512; wood.height = 512;
-  const ctx = wood.getContext('2d')!; ctx.fillStyle = '#e7b77f'; ctx.fillRect(0, 0, 512, 512);
+  const ctx = wood.getContext('2d')!; ctx.fillStyle = '#cf955d'; ctx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 180; i++) {
     ctx.strokeStyle = i % 4 === 0 ? 'rgba(255,235,194,.23)' : 'rgba(146,83,34,.075)';
     ctx.lineWidth = i % 3 + .5; ctx.beginPath();
@@ -53,14 +53,15 @@ export function createScene(host: HTMLElement) {
     (rim.material as THREE.MeshPhysicalMaterial).color.setHex(berry ? 0xf9d1e5 : 0xfff1de);
     (tray.material as THREE.MeshPhysicalMaterial).color.setHex(berry ? 0xeec9da : 0xf3d4a9);
   }
+  let resizeCallback = () => {};
   function resize() {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight), aspect = w / h;
     const half = Math.max(5.15, 3.2 / aspect);
     camera.left = -half * aspect; camera.right = half * aspect; camera.top = half; camera.bottom = -half;
-    camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+    camera.updateProjectionMatrix(); renderer.setSize(w, h, false); resizeCallback();
   }
   const observer = new ResizeObserver(resize); observer.observe(host); resize();
-  return { scene, camera, renderer, setTargets, setTheme, dispose() { observer.disconnect(); renderer.setAnimationLoop(null); environment.dispose(); texture.dispose(); disposeGroup(scene); renderer.dispose(); } };
+  return { scene, camera, renderer, setTargets, setTheme, onResize(callback: () => void) { resizeCallback = callback; }, dispose() { observer.disconnect(); renderer.setAnimationLoop(null); environment.dispose(); texture.dispose(); disposeGroup(scene); renderer.dispose(); } };
 }
 export function disposeGroup(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();

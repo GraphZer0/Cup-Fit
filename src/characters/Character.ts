@@ -4,7 +4,7 @@ export type Mood = 'happy' | 'curious' | 'scared' | 'laugh' | 'sleep';
 export function createCharacter(root: THREE.Group, p: Piece, reducedMotion = false) {
   const w = Math.max(...p.cells.map(c => c[0])) + 1, h = Math.max(...p.cells.map(c => c[1])) + 1;
   const anchor = [...p.cells].sort((a, b) => Math.hypot(a[0] + .5 - w / 2, a[1] + .5 - h / 2) - Math.hypot(b[0] + .5 - w / 2, b[1] + .5 - h / 2))[0];
-  const face = new THREE.Group(); face.position.set(anchor[0] + .5 - w / 2, .4, anchor[1] + .5 - h / 2); root.add(face);
+  const face = new THREE.Group(); face.position.set(anchor[0] + .5 - w / 2, .455, anchor[1] + .5 - h / 2); root.add(face);
   const white = new THREE.MeshStandardMaterial({ color: 0xfffcf6, roughness: .22 }), dark = new THREE.MeshStandardMaterial({ color: 0x30213e, roughness: .21 }), pink = new THREE.MeshStandardMaterial({ color: 0xff8ba9, roughness: .45 });
   const sphere = new THREE.SphereGeometry(1, 20, 12);
   function oval(mat: THREE.Material, x: number, z: number, sx: number, sy: number, sz: number) {
@@ -32,7 +32,7 @@ export function createCharacter(root: THREE.Group, p: Piece, reducedMotion = fal
         brows[i].rotation.y = mood === 'scared' ? (i ? -.35 : .35) : mood === 'curious' ? .3 : 0;
       });
       mouth.scale.set(mood === 'scared' ? .065 : .115, .022, mood === 'laugh' ? .12 : mood === 'scared' ? .09 : .06); teeth.visible = mood !== 'scared' && mood !== 'sleep';
-      face.position.y = .4 + (reducedMotion ? 0 : Math.sin(t * 2) * .012);
+      face.position.y = .455 + (reducedMotion ? 0 : Math.sin(t * 2) * .012);
     },
   };
 }

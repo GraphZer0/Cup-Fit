@@ -17,7 +17,7 @@ export function pieceGeometry(cells: readonly Cell[]) {
   }
   loops.sort((a, b) => Math.abs(THREE.ShapeUtils.area(b)) - Math.abs(THREE.ShapeUtils.area(a)));
   const shape = new THREE.Shape(loops[0]); for (const loop of loops.slice(1)) shape.holes.push(new THREE.Path(loop));
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .3, bevelEnabled: true, bevelThickness: .085, bevelSize: .065, bevelOffset: -.08, bevelSegments: 5, curveSegments: 8 });
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .3, bevelEnabled: true, bevelThickness: .12, bevelSize: .1, bevelOffset: -.12, bevelSegments: 5, curveSegments: 8 });
   geometry.rotateX(-Math.PI / 2); geometry.computeVertexNormals(); return geometry;
 }
 export function makePiece(cells: readonly Cell[], color: number, frozen = false) {
