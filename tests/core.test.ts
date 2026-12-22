@@ -34,6 +34,7 @@ test('bounds, collisions, integer coordinates and snap hysteresis', () => {
   assert.ok(g.place('a', [0, 0])); assert.equal(g.place('b', [0, 0]), false);
   assert.equal(g.place('b', [-1, 0]), false); assert.equal(g.place('b', [2, 0]), false); assert.equal(g.place('b', [.5, 0]), false);
   assert.deepEqual(g.snap('b', .95, .05), [1, 0]); assert.equal(g.snap('b', 10, 10), null);
+  assert.equal(g.snap('b', Infinity, 0), null); assert.equal(g.snap('b', 0, -Infinity), null); assert.equal(g.snap('b', NaN, 0), null);
   assert.ok(g.undo()); assert.equal(g.filled, 0);
 });
 test('cut conserves cells, yields connected components, consumes one cut and undoes exactly', () => {

@@ -59,6 +59,7 @@ export class GameEngine {
     });
   }
   snap(id: string, x: number, y: number, previous: Cell | null = null): Cell | null {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
     let best: Cell | null = null, distance = .78;
     for (let j = Math.round(y) - 1; j <= Math.round(y) + 1; j++) for (let i = Math.round(x) - 1; i <= Math.round(x) + 1; i++) {
       const d = Math.hypot(i - x, j - y);
