@@ -1,4 +1,5 @@
-name: Cup-Fit quality and Pages
+# Public GitHub Pages publishing is disabled by the repository owner.
+name: Cup-Fit quality checks
 on:
   push:
     branches: [engine-v2, main]
@@ -51,25 +52,3 @@ jobs:
             git commit -m "build: lock verified dependencies"
             git push origin HEAD:engine-v2
           fi
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
-        with:
-          path: dist
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: verify
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - uses: actions/deploy-pages@v4
-        id: deployment
-
