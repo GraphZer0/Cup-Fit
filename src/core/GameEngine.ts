@@ -55,6 +55,8 @@ export class GameEngine{
     this.save();this.state.cuts--;
     this.state.pieces.splice(this.state.pieces.indexOf(p),1,...parts.map(cells=>({id:p.id+'-'+(++this.serial),cells,color:p.color,position:null,cuttable:false})));return true;
   }
+  rotate(id:string){const p=this.state.pieces.find(p=>p.id===id);if(!p||p.position)return false;this.save();p.cells=normalize(p.cells.map(([x,y])=>[-y,x]));return true;}
+  paint(id:string,color:number){const p=this.state.pieces.find(p=>p.id===id);if(!p)return false;this.save();p.color=color;return true;}
   undo(){const old=this.history.pop();if(!old)return false;this.state=old;return true;}
   get filled(){return this.state.pieces.reduce((n,p)=>n+(p.position?p.cells.length:0),0);}
   get won(){return this.filled===this.size*this.size;}
