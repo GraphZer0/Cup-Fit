@@ -7,5 +7,5 @@ export default defineConfig({
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1280, height: 900 } } },
     { name: 'mobile', use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
   ],
-  webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://127.0.0.1:4173/Cup-Fit/', reuseExistingServer: !process.env.CI, timeout: 30000 },
+  webServer: { command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort', url: 'http://127.0.0.1:4173/Cup-Fit/', reuseExistingServer: !process.env.CI, timeout: 30000, stdout: 'pipe', stderr: 'pipe' },
 });
